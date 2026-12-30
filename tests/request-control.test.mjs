@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
+import {tmpdir} from 'node:os';
 import {spawn} from 'node:child_process';
 import {RequestGate} from '../src/request-gate.mjs';
 import {eventMonitor,classifyEventFailure,listenerRetryDelay} from '../src/event-diagnostics.mjs';
-const root='D:/Users/Administrator/Documents/ChatGPT/feishu-create-assistant/runtime';
+// Keep the synthetic gate database under the runner's temporary directory.
+// The previous Windows-only path existed locally but failed on Ubuntu CI.
+const root=tmpdir();
 test('independent gate instances serialize and reject bounded overflow',async()=>{
  const dir=await mkdtemp(join(root,'synthetic-gate-'));const a=new RequestGate(join(dir,'test.sqlite')),b=new RequestGate(join(dir,'test.sqlite'));let release;const held=new Promise(r=>release=r),entered=new Promise(resolve=>{a.run('topon',async()=>{resolve();await held;},{gapMs:0});});
  await entered;await assert.rejects(b.run('topon',async()=>assert.fail('must not execute'),{waitMs:0}),/REQUEST_QUEUE_BUSY/);release();await new Promise(r=>setTimeout(r,5));assert.equal(await b.run('topon',async()=>42,{gapMs:0}),42);a.close();b.close();assert.ok(resolve(dir).startsWith(resolve(root)+sep));await rm(dir,{recursive:true});
