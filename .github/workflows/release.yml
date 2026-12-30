@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test tests/*.test.mjs
+          node --test tests/card-flow-matrix.test.mjs tests/card-controller.test.mjs tests/card-contract.test.mjs tests/planning.test.mjs tests/aggregation-error.test.mjs tests/iteration-sheets-retry.test.mjs tests/robot-iteration.test.mjs tests/message-entry.test.mjs tests/request-control.test.mjs
       - name: Syntax check
         shell: bash
         run: |
@@ -46,3 +46,4 @@ jobs:
             out/feishu-create-assistant-release.tar.gz
             out/feishu-create-assistant-release.tar.gz.sha256
             out/feishu-create-assistant-release.version
+
