@@ -1,0 +1,32 @@
+[Unit]
+Description=Feishu create assistant (manual and robot entries)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=feishu-create-assistant
+Group=feishu-create-assistant
+WorkingDirectory=/opt/feishu-create-assistant/current
+Environment=HOME=/var/lib/feishu-create-assistant/home
+Environment=CREATE_ASSISTANT_RUNTIME_DIR=/var/lib/feishu-create-assistant/runtime
+Environment=CREATE_ASSISTANT_REQUEST_DB=/var/lib/feishu-create-assistant/request-control/requests.sqlite
+Environment=CREATE_ASSISTANT_VAULT_KEY_FILE=/etc/feishu-create-assistant/vault.key
+Environment=CREATE_ASSISTANT_LARK_CLI_ENTRY=/opt/feishu-create-assistant-cli/node_modules/@larksuite/cli/scripts/run.js
+Environment=CREATE_ASSISTANT_WORKBENCH_URL=http://127.0.0.1:18770
+ExecStart=/opt/feishu-create-assistant-runtime/node-v26.13.0/bin/node /opt/feishu-create-assistant/current/scripts/service-supervisor.mjs
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/feishu-create-assistant
+ReadOnlyPaths=/opt/feishu-create-assistant /opt/feishu-create-assistant-runtime /opt/feishu-create-assistant-cli
+UMask=0077
+StandardOutput=null
+StandardError=journal
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

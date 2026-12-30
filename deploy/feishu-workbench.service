@@ -1,0 +1,30 @@
+[Unit]
+Description=Feishu create assistant workbench (isolated local API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=feishu-workbench
+Group=feishu-workbench
+WorkingDirectory=/opt/feishu-workbench/current
+Environment=PID_SERVER_MODE=1
+Environment=PID_CLOUD_VAULT_KEY_FILE=/etc/feishu-workbench/vault.key
+Environment=PID_WORKBENCH_DATA_DIR=/var/lib/feishu-workbench/data
+# Preserve the existing Windows launcher's metadata compatibility behavior.
+ExecStart=/opt/feishu-workbench-runtime-20261228/bin/python /opt/feishu-workbench/current/service_supervisor.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/feishu-workbench
+ReadOnlyPaths=/opt/feishu-workbench
+UMask=0077
+StandardOutput=null
+StandardError=journal
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

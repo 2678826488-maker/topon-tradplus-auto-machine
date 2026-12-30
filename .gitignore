@@ -1,0 +1,13 @@
+# Runtime and credential material must never be committed.
+errorlg.txt
+test-output.tmp
+runtime/
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+.env
+.env.*
+*.key
+*.pem
+*.p12

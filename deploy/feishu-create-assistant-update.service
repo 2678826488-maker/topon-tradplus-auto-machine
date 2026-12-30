@@ -1,0 +1,14 @@
+[Unit]
+Description=Feishu create assistant release updater
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/lib/feishu-create-assistant/fetch-and-update.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/feishu-create-assistant /var/lib/feishu-create-assistant /var/log/feishu-create-assistant /run/lock

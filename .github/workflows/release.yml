@@ -1,0 +1,45 @@
+name: Test and publish create assistant
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Synthetic regression
+        run: node --test tests/*.test.mjs
+      - name: Syntax check
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in src/*.mjs scripts/*.mjs; do node --check "$f"; done
+      - name: Build release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          tar --exclude='./tests' --exclude='./runtime' --exclude='./errorlg.txt' --exclude='./test-output.tmp' --exclude='*.db' --exclude='*.sqlite' --exclude='*.sqlite3' --exclude='*.jsonl' --exclude='*.key' --exclude='*.pem' --exclude='*.p12' -czf out/feishu-create-assistant-release.tar.gz .
+          sha256sum out/feishu-create-assistant-release.tar.gz > out/feishu-create-assistant-release.tar.gz.sha256
+          printf '%s\n' "${{ github.sha }}" > out/feishu-create-assistant-release.version
+      - name: Publish tested release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ github.sha }}
+          name: Tested release ${{ github.sha }}
+          generate_release_notes: false
+          files: |
+            out/feishu-create-assistant-release.tar.gz
+            out/feishu-create-assistant-release.tar.gz.sha256
+            out/feishu-create-assistant-release.version
