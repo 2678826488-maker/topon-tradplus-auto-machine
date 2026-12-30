@@ -646,7 +646,7 @@ test('successful TopOn app response may contain empty error arrays',async()=>{
  const p=new Platform('topon',{publisher_key:'SYNTHETIC_KEY'},{scope:'SYNTHETIC_EMPTY_ERRORS',fetcher:async()=>new Response(JSON.stringify({items:[{uuid:'SYNTHETIC_APP',app_key:'SYNTHETIC_APP_KEY'}],errs:[],errors:[]}),{status:200})});
  const r=await p.createApp(project,{category:'App',sub_category:'Tools',direction:1,coppa:1,ccpa:1});assert.equal(r.appId,'SYNTHETIC_APP');
 });
-test('Windows current-user encryption round trip and owner/platform separation',async()=>{
+test('Windows current-user encryption round trip and owner/platform separation',{skip:process.platform!=='win32'},async()=>{
   const v={publisher_key:'SYNTHETIC_SECRET'},sealed=await protect(v);assert.doesNotMatch(sealed,/SYNTHETIC_SECRET/);assert.deepEqual(await protect(sealed,true),v);
   const s=new Store(':memory:');await s.saveCredentials('SYNTHETIC_OWNER','topon',v);assert.deepEqual(await s.credentials('SYNTHETIC_OWNER','topon'),v);assert.equal(await s.credentials('OTHER_OWNER','topon'),null);
   await s.saveCredentialsBatch('SYNTHETIC_OWNER',[['topon',{publisher_key:'SYNTHETIC_NEW'}],['tradplus',{bear:'SYNTHETIC_BEAR',secret:'SYNTHETIC_SECRET'}]]);
@@ -684,3 +684,4 @@ test('traffic group creation uses new target IDs and copies order and attributes
   assert.deepEqual(calls.at(-1).body.segment_ids,[456]);
   assert.ok(calls.every(c=>!c.path.includes('units')&&!c.path.includes('network')));
 });
+
