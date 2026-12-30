@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26.x'
       - name: Synthetic regression
         run: node --test tests/*.test.mjs
       - name: Syntax check
@@ -43,3 +43,4 @@ jobs:
             out/feishu-create-assistant-release.tar.gz
             out/feishu-create-assistant-release.tar.gz.sha256
             out/feishu-create-assistant-release.version
+
