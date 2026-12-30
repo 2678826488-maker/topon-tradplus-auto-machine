@@ -18,7 +18,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '26.x'
-\ \ \ \ \ \ -\ name:\ Synthetic\ regression\n\ \ \ \ \ \ \ \ shell:\ bash\n\ \ \ \ \ \ \ \ run:\ \|\n\ \ \ \ \ \ \ \ \ \ set\ -euo\ pipefail\n\ \ \ \ \ \ \ \ \ \ for\ f\ in\ tests/\*\.test\.mjs;\ do\n\ \ \ \ \ \ \ \ \ \ \ \ if\ !\ node\ --test\ "\$f";\ then\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ echo\ "::error\ file=\$f::Synthetic\ test\ file\ failed"\n\ \ \ \ \ \ \ \ \ \ \ \ \ \ exit\ 1\n\ \ \ \ \ \ \ \ \ \ \ \ fi\n\ \ \ \ \ \ \ \ \ \ done
+      - name: Synthetic regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/*.test.mjs
       - name: Syntax check
         shell: bash
         run: |
@@ -42,5 +46,3 @@ jobs:
             out/feishu-create-assistant-release.tar.gz
             out/feishu-create-assistant-release.tar.gz.sha256
             out/feishu-create-assistant-release.version
-
-
