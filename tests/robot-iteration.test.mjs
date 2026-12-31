@@ -29,3 +29,18 @@ test('robot TradPlus copies placements without reading traffic groups',async()=>
  const result=await prepareRobotProject({owner:'synthetic',entry:{project:'RM900',source:'RM899'},sheets:{projectForIteration:async()=>project},apiFor:async()=>api,live});
  assert.deepEqual(result.plan.config.tradplusUnits,[{name:'inter',sourcePlacement:'unit'}]);
 });
+
+test('robot source falls back to the exact material package when app name omits the project code',async()=>{
+ const target={name:'RL08B',package:'invalid.synthetic.target',platform:'tradplus'};
+ const source={name:'RL08',package:'invalid.synthetic.source',platform:'tradplus'};
+ const api={
+  apps:async()=>[{id:'source',name:'Location Sharing',package:source.package}],
+  placements:async()=>[{id:'unit',name:'inter',format:'interstitial',raw:{adseat_label:'normal',share_adseat_uuid:'',cache_num:2,use_frequency:0}}],
+  categories:async()=>({sub_category:[{id:2,pid:1,name_cn:'工具'}]}),
+ };
+ const sheets={projectForIteration:async name=>name==='RL08B'?target:source};
+ const live={store:{credentialTag:()=> 'tag'},plan:async(_owner,_prepared,config)=>({config})};
+ const result=await prepareRobotProject({owner:'synthetic',entry:{project:'RL08B',source:'RL08'},sheets,apiFor:async()=>api,live});
+ assert.equal(result.source.id,'source');
+ assert.deepEqual(result.plan.config.tradplusUnits,[{name:'inter',sourcePlacement:'unit'}]);
+});

@@ -66,7 +66,18 @@ export async function prepareRobotProject({ owner, entry, sheets, apiFor, live }
   const api = await apiFor(owner, project.platform);
   const apps = await api.apps();
   requireValue(!apps.some(app => app.package === project.package), 'EXISTING_PACKAGE_REVIEW_REQUIRED');
-  const sources = apps.filter(app => matchesProjectTitle(app.name, entry.source));
+  let sources = apps.filter(app => matchesProjectTitle(app.name, entry.source));
+  // Platform app display names are not guaranteed to retain the project code.
+  // If the name lookup misses, use the material table's exact package as a
+  // bounded fallback. This avoids rejecting a valid source while refusing
+  // fuzzy package or cross-platform guesses.
+  if (!sources.length) {
+    let sourceProject;
+    try { sourceProject = await sheets.projectForIteration(entry.source); } catch { sourceProject = null; }
+    if (sourceProject?.platform === project.platform && sourceProject.package) {
+      sources = apps.filter(app => app.package === sourceProject.package);
+    }
+  }
   requireValue(sources.length === 1, sources.length ? 'SOURCE_PROJECT_AMBIGUOUS' : 'SOURCE_PROJECT_NOT_FOUND');
   const source = sources[0], placements = await api.placements(source.id);
   requireValue(placements.length > 0 && placements.length <= 16, 'SOURCE_PLACEMENTS_INVALID');
